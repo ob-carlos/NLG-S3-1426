@@ -1,0 +1,353 @@
+import React, { useState } from 'react';
+import { AlertCircle, CheckCircle, Info } from 'lucide-react';
+
+const WheelInspectionControl = () => {
+  const [activeSection, setActiveSection] = useState('tire-change');
+
+  const sections = {
+    'tire-change': {
+      title: 'EN CADA CAMBIO DE NEUMÁTICO',
+      color: 'bg-blue-50 border-blue-200',
+      headerColor: 'bg-blue-600',
+      items: [
+        {
+          component: 'MITADES DE RUEDA (75, 120)',
+          inspections: [
+            'Inspección visual por daños (mellas, abolladuras, grietas)',
+            'Inspección visual por corrosión (tubewell, beadseat, agujeros)',
+            'Inspección de áreas con pintura desgastada',
+            'Descartar rueda con contacto de pista'
+          ],
+          reference: 'CHECK 2.A'
+        },
+        {
+          component: 'PERNOS (60)',
+          inspections: [
+            'Inspección visual por grietas, daños superficiales y de rosca',
+            'Descartar pernos rotos y adyacentes a rotos'
+          ],
+          reference: 'CHECK 2.B'
+        },
+        {
+          component: 'TUERCAS (50)',
+          inspections: [
+            'Inspección visual por daños de rosca y grietas',
+            'Verificar función de bloqueo',
+            'Medir torque de retroceso: mínimo 6.5 lb-in (0.7 Nm)'
+          ],
+          reference: 'CHECK 2.C'
+        },
+        {
+          component: 'RODAMIENTOS - COPAS (110, 155) Y CONOS (10)',
+          inspections: [
+            'Inspección de superficie descascarada (descartar)',
+            'Inspección de mellas/abolladuras (descartar si se siente con uña)',
+            'Inspección de color incorrecto (negro, azul oscuro, púrpura = sobrecalentamiento)',
+            'Inspección de superficie grabada por agua',
+            'Inspección de daño en extremo de rodillos',
+            'Inspección de cono rayado',
+            'Inspección de jaula dañada',
+            'Verificar movimiento de copa en alojamiento (galga 0.002")',
+            'Llenar inmediatamente con grasa (Mobil SHC 100 o MIL-PRF-81322)'
+          ],
+          reference: 'CHECK 2.D',
+          warning: 'NO MEZCLAR DIFERENTES MARCAS DE GRASA'
+        },
+        {
+          component: 'SELLOS (5)',
+          inspections: [
+            'Inspección visual del labio de goma',
+            'Medir altura del labio con fixture (Figure 504)',
+            'Descartar si está agrietado, mellado, dañado por calor o muy duro/gastado'
+          ],
+          reference: 'CHECK 2.E',
+          note: 'Los sellos necesitan 8 horas después de removerlos para recuperar forma'
+        },
+        {
+          component: 'EMPAQUE PREFORMADO (65) Y GROMMET (40)',
+          inspections: [
+            'REEMPLAZAR en cada cambio de neumático',
+            'Si se reutiliza: inspeccionar grietas, cortes, debe tener ligero estiramiento'
+          ],
+          reference: 'CHECK 2.F',
+          note: 'Empaques necesitan 48 horas para recuperar forma correcta'
+        }
+      ]
+    },
+    'ndt-schedule': {
+      title: 'INSPECCIÓN NDT - SEGÚN PROGRAMA',
+      color: 'bg-orange-50 border-orange-200',
+      headerColor: 'bg-orange-600',
+      items: [
+        {
+          component: 'BASADO EN CAMBIOS DE NEUMÁTICO',
+          inspections: [
+            'Cambio 5: Penetrante O Eddy Current',
+            'Cambios 8, 11, 14, 17: Penetrante O Eddy Current',
+            'Cambio 20 y después (cada 3er cambio): Penetrante OBLIGATORIO de mitades completas',
+            'Cambio 21 y después (cada cambio): Penetrante O Eddy Current (a menos que se haga obligatorio)'
+          ],
+          reference: 'Figure 501'
+        },
+        {
+          component: 'BASADO EN TIEMPO (Si >2 años entre cambios)',
+          inspections: [
+            'Años 3, 6, 8: Penetrante O Eddy Current',
+            'Año 10: Penetrante OBLIGATORIO de mitades completas',
+            'Años 12, 14: Penetrante O Eddy Current',
+            'Años 16, 18, 20 (años pares): Penetrante O Eddy Current',
+            'Años 17, 19, 21 (años impares): Penetrante OBLIGATORIO de mitades completas'
+          ],
+          reference: 'Figure 502',
+          note: 'Calcular años desde instalación inicial o fecha "DATE MFD" estampada'
+        }
+      ]
+    },
+    'ndt-inspection': {
+      title: 'INSPECCIÓN NDT COMPLETA',
+      color: 'bg-red-50 border-red-200',
+      headerColor: 'bg-red-600',
+      items: [
+        {
+          component: 'TODAS LAS INSPECCIONES DE CAMBIO DE NEUMÁTICO',
+          inspections: [
+            'Realizar TODAS las inspecciones de la sección "Cambio de Neumático"',
+            'REEMPLAZAR empaque preformado y grommet'
+          ],
+          reference: 'CHECK 3.A'
+        },
+        {
+          component: 'INSPECCIÓN NDT DE MITADES (115, 160)',
+          inspections: [
+            'Remover toda contaminación (suciedad, grasa, residuo de neumático)',
+            'Para Penetrante: remover pintura',
+            'Para Eddy Current: remover pintura si está agrietada, astillada o rayada',
+            'Realizar UNA de las siguientes opciones:'
+          ],
+          reference: 'CHECK 3.B',
+          subItems: [
+            {
+              method: 'OPCIÓN 1: Eddy Current con sonda beadseat diferencial contorneada',
+              details: [
+                'Usar "EDM standard" certificado con muesca: 0.030" prof. x 0.004-0.005" ancho x 0.120" largo',
+                'Inspeccionar área beadseat (Figure 505)',
+                'Descartar rueda agrietada, reparar corrosión'
+              ]
+            },
+            {
+              method: 'OPCIÓN 2: Eddy Current con máquina de inspección ajustable',
+              details: [
+                'Inspecciona flange, bead seat y tubewell',
+                'Operar a baja frecuencia (80-500 MHz)',
+                'Calibrar para detectar defecto igual a muesca en "NDT standard"'
+              ]
+            },
+            {
+              method: 'OPCIÓN 3: Inspección Penetrante (ASTM E1417 Type I, Method A, Level 2)',
+              details: [
+                'Remover pintura y primer OBLIGATORIO',
+                'Dejar penetrante 30 minutos (recomendado)',
+                'Usar protección de piel y ojos',
+                'Inspeccionar por grietas o corrosión'
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    'special': {
+      title: 'INSPECCIONES ESPECIALES',
+      color: 'bg-purple-50 border-purple-200',
+      headerColor: 'bg-purple-600',
+      items: [
+        {
+          component: 'RUEDAS SOBRECALENTADAS (Falla de rodamiento)',
+          inspections: [
+            'Medir dureza Brinell en área de cubo alrededor de copa de rodamiento',
+            'Medir entre agujeros de pernos',
+            'Usar carga 500 kg y bola 10 mm',
+            'RECHAZAR ruedas con dureza < 50 BHN'
+          ],
+          reference: 'CHECK 4'
+        },
+        {
+          component: 'RUEDA QUE RODÓ CON NEUMÁTICO DESINFLADO',
+          inspections: [
+            'Medir fuera de redondez en diámetro exterior de cada flange',
+            'DESCARTAR si diferencia entre diámetro mayor y menor > 0.030" (0.76 mm)',
+            'Realizar inspección Penetrante o Eddy Current',
+            'DESCARTAR rueda agrietada',
+            'Inspeccionar daño en flange (límites Figure 602)',
+            'DESCARTAR rueda con contacto de pista'
+          ],
+          reference: 'CHECK 5'
+        }
+      ]
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-gray-800 to-gray-900 text-white p-6 rounded-t-lg shadow-lg">
+          <h1 className="text-3xl font-bold mb-2">CONTROL DE INSPECCIÓN</h1>
+          <p className="text-xl">Nose Wheel Assembly - P/N 3-1426</p>
+          <p className="text-sm mt-2 opacity-90">Goodrich Corporation - CMM 32-47-28</p>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="bg-white border-x border-gray-200 flex overflow-x-auto">
+          <button
+            onClick={() => setActiveSection('tire-change')}
+            className={`px-6 py-4 font-semibold transition-colors whitespace-nowrap ${
+              activeSection === 'tire-change'
+                ? 'bg-blue-600 text-white border-b-4 border-blue-800'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            Cambio de Neumático
+          </button>
+          <button
+            onClick={() => setActiveSection('ndt-schedule')}
+            className={`px-6 py-4 font-semibold transition-colors whitespace-nowrap ${
+              activeSection === 'ndt-schedule'
+                ? 'bg-orange-600 text-white border-b-4 border-orange-800'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            Programa NDT
+          </button>
+          <button
+            onClick={() => setActiveSection('ndt-inspection')}
+            className={`px-6 py-4 font-semibold transition-colors whitespace-nowrap ${
+              activeSection === 'ndt-inspection'
+                ? 'bg-red-600 text-white border-b-4 border-red-800'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            NDT Completo
+          </button>
+          <button
+            onClick={() => setActiveSection('special')}
+            className={`px-6 py-4 font-semibold transition-colors whitespace-nowrap ${
+              activeSection === 'special'
+                ? 'bg-purple-600 text-white border-b-4 border-purple-800'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            Especiales
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="bg-white border border-gray-200 rounded-b-lg shadow-lg p-6">
+          {Object.entries(sections).map(([key, section]) => (
+            activeSection === key && (
+              <div key={key}>
+                <div className={`${section.headerColor} text-white p-4 rounded-lg mb-6`}>
+                  <h2 className="text-2xl font-bold">{section.title}</h2>
+                </div>
+
+                {section.items.map((item, idx) => (
+                  <div key={idx} className={`mb-6 border-2 ${section.color} rounded-lg p-5`}>
+                    <div className="flex items-start gap-3 mb-4">
+                      <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" />
+                      <div className="flex-1">
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">
+                          {item.component}
+                        </h3>
+                        {item.reference && (
+                          <p className="text-sm text-gray-600 italic mb-3">
+                            Referencia: {item.reference}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <ul className="space-y-2 ml-9">
+                      {item.inspections.map((inspection, iIdx) => (
+                        <li key={iIdx} className="flex items-start gap-2">
+                          <span className="text-blue-600 font-bold mt-1">•</span>
+                          <span className="text-gray-800">{inspection}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {item.subItems && (
+                      <div className="ml-9 mt-4 space-y-3">
+                        {item.subItems.map((sub, sIdx) => (
+                          <div key={sIdx} className="bg-white bg-opacity-60 p-3 rounded border-l-4 border-gray-400">
+                            <p className="font-semibold text-gray-900 mb-2">{sub.method}</p>
+                            <ul className="space-y-1 ml-4">
+                              {sub.details.map((detail, dIdx) => (
+                                <li key={dIdx} className="flex items-start gap-2 text-sm">
+                                  <span className="text-gray-500">▸</span>
+                                  <span className="text-gray-700">{detail}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {item.warning && (
+                      <div className="mt-4 ml-9 flex items-start gap-2 bg-red-100 border border-red-300 p-3 rounded">
+                        <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                        <p className="text-sm text-red-800 font-semibold">
+                          PRECAUCIÓN: {item.warning}
+                        </p>
+                      </div>
+                    )}
+
+                    {item.note && (
+                      <div className="mt-4 ml-9 flex items-start gap-2 bg-blue-50 border border-blue-200 p-3 rounded">
+                        <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                        <p className="text-sm text-blue-800">
+                          NOTA: {item.note}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )
+          ))}
+        </div>
+
+        {/* Footer Notes */}
+        <div className="mt-6 bg-yellow-50 border-2 border-yellow-300 rounded-lg p-5">
+          <h3 className="font-bold text-yellow-900 mb-3 flex items-center gap-2">
+            <AlertCircle className="w-5 h-5" />
+            NOTAS IMPORTANTES GENERALES
+          </h3>
+          <ul className="space-y-2 text-sm text-yellow-900">
+            <li className="flex items-start gap-2">
+              <span className="font-bold">•</span>
+              <span>Grasa de rodamientos: Mobil Aviation Grease SHC 100 (código 530063) o MIL-PRF-81322</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="font-bold">•</span>
+              <span>Llaves de torque con precisión de 4% o mejor</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="font-bold">•</span>
+              <span>Penetrante: ASTM E1417 Type I, Method A, Level 2</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="font-bold">•</span>
+              <span>Se permiten reemplazos equivalentes para equipos listados</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="font-bold">•</span>
+              <span>REEMPLAZAR empaque preformado (65) y grommet (40) en cada cambio de neumático o inspección NDT</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default WheelInspectionControl;
